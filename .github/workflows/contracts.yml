@@ -1,0 +1,30 @@
+name: Refresh contracts
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: contracts
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: data, path: work }
+      - run: python3 feed/run.py work
+        env:
+          HIDDEN: ${{ secrets.HIDDEN }}
+      - name: Save
+        working-directory: work
+        run: |
+          git config user.name "contracts" && git config user.email "contracts@users.noreply.github.com"
+          git checkout -q --orphan fresh && git add -A
+          git commit -q -m "Contracts $(date -u +%FT%H:%MZ) [skip netlify]" && git push -qf origin fresh:data
+      - name: Keep the schedule running
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh workflow enable contracts.yml -R "$GITHUB_REPOSITORY" || true
