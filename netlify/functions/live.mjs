@@ -16,7 +16,7 @@ export default async (req) => {
     if (!r.ok) return spare(r.status === 404 ? 404 : 502)
     return new Response(await r.text(), { headers: {
       'Content-Type': 'application/json; charset=utf-8', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'public, max-age=0, must-revalidate',
-      'Netlify-CDN-Cache-Control': 'public, durable, max-age=300, stale-while-revalidate=86400' } })
+      'Netlify-CDN-Cache-Control': 'public, durable, max-age=120, stale-while-revalidate=300' } })
   } catch { return spare(502) }
 }
 export const config = { path: '/live/*' }

@@ -1,7 +1,7 @@
 name: Refresh contracts
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '7,37 * * * *'   # safety net only: GitHub often runs these hours late
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,3 +28,13 @@ jobs:
       - name: Keep the schedule running
         env: { GH_TOKEN: '${{ github.token }}' }
         run: gh workflow enable contracts.yml -R "$GITHUB_REPOSITORY" || true
+  # The "pause" environment holds this job for 15 minutes without using a machine, then it starts the next refresh.
+  next:
+    needs: refresh
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: pause
+    steps:
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh workflow run contracts.yml -R "$GITHUB_REPOSITORY" --ref main
